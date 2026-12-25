@@ -5,19 +5,19 @@
 
 #define REPORTING_PERIOD_MS 1000
 
-// WiFi
-const char* ssid = "RSES";
-const char* password = "46yur1fvfa";
+// Add your local Wi-Fi details here. Do not commit real credentials.
+const char* ssid = "YOUR_WIFI_SSID";
+const char* password = "YOUR_WIFI_PASSWORD";
 
-// Firebase
-String projectId = "...............";
-String apiKey = "...............-................";
+// Firebase configuration
+String projectId = "YOUR_FIREBASE_PROJECT_ID";
+String apiKey = "YOUR_FIREBASE_API_KEY";
 
-// LIVE (single doc)
+// LIVE (single document)
 String liveURL = "https://firestore.googleapis.com/v1/projects/" + projectId +
                  "/databases/(default)/documents/healthData/myData?key=" + apiKey;
 
-// HISTORY (multiple docs)
+// HISTORY (multiple documents)
 String historyURL = "https://firestore.googleapis.com/v1/projects/" + projectId +
                     "/databases/(default)/documents/healthHistory?key=" + apiKey;
 
@@ -30,27 +30,27 @@ void setup() {
 
   Serial.print("Initializing sensor...");
   if (!pox.begin()) {
-    Serial.println("FAILED ");
-    while (1);
+    Serial.println("FAILED");
+    while (1) {
+      delay(100);
+    }
   }
-  Serial.println("SUCCESS ");
+  Serial.println("SUCCESS");
 
-  // WiFi
+  // Wi-Fi
   WiFi.begin(ssid, password);
   Serial.print("Connecting WiFi");
   while (WiFi.status() != WL_CONNECTED) {
     delay(500);
     Serial.print(".");
   }
-  Serial.println("\nWiFi Connected ");
+  Serial.println("\nWiFi Connected");
 }
 
 void loop() {
-
-  pox.update();  // VERY IMPORTANT
+  pox.update();  // Keep sensor updates running frequently.
 
   if (millis() - tsLastReport > 5000) {
-
     float bpm = pox.getHeartRate();
     float spo2 = pox.getSpO2();
     unsigned long t = millis();
@@ -61,28 +61,27 @@ void loop() {
     Serial.println(spo2);
 
     if (WiFi.status() == WL_CONNECTED && bpm > 0 && spo2 > 0) {
-
       String json = "{ \"fields\": { "
                     "\"bpm\": { \"doubleValue\": " + String(bpm) + " }, "
                     "\"spo2\": { \"doubleValue\": " + String(spo2) + " }, "
                     "\"time\": { \"integerValue\": \"" + String(t) + "\" } "
                     "} }";
 
-      //  LIVE UPDATE (same doc)
+      // LIVE UPDATE (same document)
       HTTPClient http1;
       http1.begin(liveURL);
       http1.addHeader("Content-Type", "application/json");
       http1.sendRequest("PATCH", json);
       http1.end();
 
-      //  HISTORY (new doc every time)
+      // HISTORY (new document)
       HTTPClient http2;
       http2.begin(historyURL);
       http2.addHeader("Content-Type", "application/json");
       http2.POST(json);
       http2.end();
 
-      Serial.println(" Live + History Updated");
+      Serial.println("Live + History Updated");
     }
 
     tsLastReport = millis();
