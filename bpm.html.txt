@@ -95,7 +95,7 @@ const spo2Chart = new Chart(document.getElementById('spo2Chart'), {
 
 async function fetchData() {
 
-  const url = "https://firestore.googleapis.com/v1/projects/max30100values/databases/(default)/documents/healthHistory";
+  const url = "https://firestore.googleapis.com/v1/projects/YOUR_FIREBASE_PROJECT_ID/databases/(default)/documents/healthHistory";
 
   try {
     const res = await fetch(url);
